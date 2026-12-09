@@ -15,6 +15,9 @@ path = "src/lib.rs"
 name = "fusuma-daemon"
 path = "src/main.rs"
 
+[[bin]]
+name = "fusuma-manager"
+path = "src/bin/fusuma-manager/main.rs"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
