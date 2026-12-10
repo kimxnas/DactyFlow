@@ -1,0 +1,65 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build release binaries
+        run: cargo build --release --locked
+
+      - name: Smoke test binaries
+        run: |
+          ./target/release/fusuma-daemon --once -c examples/test-gestures.yml
+          ./target/release/fusuma-manager --help
+
+      - name: Package Linux x86_64 archive
+        run: |
+          mkdir -p dist/completions
+          cp target/release/fusuma-daemon target/release/fusuma-manager dist/
+          cp README.md ROADMAP.md LICENSE examples/test-gestures.yml packaging/70-fusuma-uinput.rules dist/
+          cp completions/* dist/completions/
+          tar -C dist -czf fusuma-daemon-linux-x86_64.tar.gz .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fusuma-daemon-linux-x86_64
+          path: fusuma-daemon-linux-x86_64.tar.gz
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: fusuma-daemon-linux-x86_64.tar.gz
+          generate_release_notes: false
+          body: "Linux x86_64 binaries (`fusuma-daemon`, `fusuma-manager`), shell completions, example config, and udev rule."
