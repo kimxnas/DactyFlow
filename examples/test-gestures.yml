@@ -1,0 +1,73 @@
+# Safe test config for fusuma-daemon — every gesture just appends a line to
+# /tmp/fusuma-gesture-test.log, so nothing on the desktop actually changes.
+#
+#   cargo build --release
+#   rm -f /tmp/fusuma-gesture-test.log
+#   FUSUMA_LOG=debug ./target/release/fusuma-daemon --config examples/test-gestures.yml
+#
+# Then in another terminal:
+#   tail -f /tmp/fusuma-gesture-test.log
+
+swipe:
+  3:
+    up:
+      command: "sh -c 'echo 3F swipe up >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+    down:
+      command: "sh -c 'echo 3F swipe down >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+    left:
+      command: "sh -c 'echo 3F swipe left >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+    right:
+      command: "sh -c 'echo 3F swipe right >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+  4:
+    up:
+      command: "sh -c 'echo 4F swipe up >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+    down:
+      command: "sh -c 'echo 4F swipe down >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+    left:
+      command: "sh -c 'echo 4F swipe left >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+    right:
+      command: "sh -c 'echo 4F swipe right >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.3
+
+pinch:
+  3:
+    in:
+      command: "sh -c 'echo 3F pinch in >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.1
+    out:
+      command: "sh -c 'echo 3F pinch out >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.1
+
+rotate:
+  2:
+    clockwise:
+      command: "sh -c 'echo 2F rotate clockwise >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.1
+    counterclockwise:
+      command: "sh -c 'echo 2F rotate counterclockwise >> /tmp/fusuma-gesture-test.log'"
+      threshold: 0.1
+
+# Press and hold. The bare form is the natural Fusuma shape; a direction-keyed
+# form (`hold: 4: { up: { command: ... } }`) also works.
+hold:
+  3:
+    command: "sh -c 'echo 3F hold >> /tmp/fusuma-gesture-test.log'"
+  4:
+    command: "sh -c 'echo 4F hold >> /tmp/fusuma-gesture-test.log'"
+
+# Continuous (`update:`) actions are throttled and re-fired while the fingers
+# move. To watch the pacing, REPLACE the block for `swipe: 4: right:` above with
+# this one (do not add a second `swipe:` key — YAML would override/duplicate it):
+#
+#    right:
+#      update:
+#        command: "sh -c 'echo 4F continuous tick >> /tmp/fusuma-gesture-test.log'"
+#        threshold: 0.03
+#        interval: 0.025

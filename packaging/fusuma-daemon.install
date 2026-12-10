@@ -1,0 +1,30 @@
+post_install() {
+  cat <<'EOF'
+==> fusuma-daemon installed
+
+Next steps:
+  1. add yourself to the input group (then log out and back in):
+       sudo usermod -aG input "$USER"
+  2. reload udev so /dev/uinput is group-writable (needed for key injection):
+       sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=uinput
+  3. run the manager and pick a layout:
+       fusuma-manager
+  4. check the audio feedback path:
+       fusuma-daemon --test-chime
+
+Disable the Ruby fusuma gem/service first if it is still installed, otherwise
+both daemons will fight over the touchpad:
+       systemctl --user disable --now fusuma.service
+EOF
+}
+
+post_upgrade() {
+  post_install
+}
+
+pre_remove() {
+  cat <<'EOF'
+==> fusuma-daemon removed
+    Your config in ~/.config/fusuma (and its backups/) was left untouched.
+EOF
+}

@@ -1,0 +1,57 @@
+# Maintainer: kimxnas <vlaxoskim@gmail.com>
+#
+# Arch / AUR template. Build it from the repository itself:
+#
+#   cp packaging/PKGBUILD . && makepkg -si
+#
+# For publication, replace `source=()` with a release tarball or a git URL, e.g.
+#   source=("$pkgname::git+https://github.com/kimxnas/fusuma-daemon.git#tag=v$pkgver")
+
+pkgname=fusuma-daemon-git
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='Native Rust gesture engine + manager TUI for KDE Plasma Wayland (Fusuma-compatible)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/kimxnas/fusuma-daemon'
+license=('MIT')
+depends=('gcc-libs' 'pipewire' 'kdotool')
+optdepends=(
+  'wtype: sendkey:/keypress: key injection on Wayland'
+  'ydotool: alternative key injector (needs the uinput rule)'
+  'libnotify: notify-send based custom actions'
+)
+makedepends=('cargo' 'rust')
+provides=('fusuma-daemon' 'fusuma-manager')
+conflicts=('fusuma-daemon' 'fusuma-manager')
+install=fusuma-daemon.install
+options=('!lto')
+
+# Build the working tree that contains this PKGBUILD.
+_repo="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+source=()
+sha256sums=()
+
+build() {
+  cd "$_repo"
+  cargo build --release --locked --offline || cargo build --release --locked
+}
+
+package() {
+  cd "$_repo"
+  install -Dm755 target/release/fusuma-daemon "$pkgdir/usr/bin/fusuma-daemon"
+  install -Dm755 target/release/fusuma-manager "$pkgdir/usr/bin/fusuma-manager"
+
+  for prog in fusuma-daemon fusuma-manager; do
+    install -Dm644 <(./target/release/$prog --completions bash) \
+      "$pkgdir/usr/share/bash-completion/completions/$prog"
+    install -Dm644 <(./target/release/$prog --completions zsh) \
+      "$pkgdir/usr/share/zsh/site-functions/_$prog"
+    install -Dm644 <(./target/release/$prog --completions fish) \
+      "$pkgdir/usr/share/fish/vendor_completions.d/$prog.fish"
+  done
+
+  install -Dm644 packaging/70-fusuma-uinput.rules \
+    "$pkgdir/usr/lib/udev/rules.d/70-fusuma-uinput.rules"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,4 @@
+# Hand /dev/uinput to the 'input' group so fusuma-daemon can create a virtual
+# keyboard for `sendkey:` / `keypress:` gesture bindings (installed to
+# /usr/lib/udev/rules.d/70-fusuma-uinput.rules).
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
